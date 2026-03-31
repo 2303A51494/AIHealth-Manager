@@ -78,13 +78,24 @@ export default function Appointments() {
     );
   };
 
-  const filteredAppointments = appointments?.filter(a => {
-    const matchesSearch = 
-      a.patientName.toLowerCase().includes(search.toLowerCase()) || 
+  const enrichedAppointments = appointments?.map(a => {
+    const patient = patients?.find(p => p.id === a.patientId);
+    const doctor = doctors?.find(d => d.id === a.doctorId);
+    return {
+      ...a,
+      patientName: patient?.name ?? "Unknown Patient",
+      doctorName: doctor?.name ?? "Unknown Doctor",
+      specialization: doctor?.specialization ?? "",
+    };
+  }) ?? [];
+
+  const filteredAppointments = enrichedAppointments.filter(a => {
+    const matchesSearch =
+      a.patientName.toLowerCase().includes(search.toLowerCase()) ||
       a.doctorName.toLowerCase().includes(search.toLowerCase());
     const matchesStatus = statusFilter === "all" || a.status === statusFilter;
     return matchesSearch && matchesStatus;
-  }) || [];
+  });
 
   const getStatusBadge = (status: string) => {
     switch (status) {
@@ -265,7 +276,7 @@ export default function Appointments() {
                           <Stethoscope className="h-4 w-4" />
                         </div>
                         <div>
-                          <span className="font-medium block leading-none">Dr. {apt.doctorName}</span>
+                          <span className="font-medium block leading-none">{apt.doctorName}</span>
                           <span className="text-xs text-muted-foreground">{apt.specialization}</span>
                         </div>
                       </div>
